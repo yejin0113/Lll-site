@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>셀카 계약서</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background-color: #fff0f5;
+            overflow: hidden;
+        }
+
+        .message {
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .buttons {
+            position: relative;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        #noBtn {
+            position: absolute;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 1.2s ease-out forwards;
+        }
+
+        @keyframes float {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="message" id="message">
+        태웅씨는 나에게 무한정 셀카를 보내야한다
+    </div>
+
+    <div class="buttons">
+        <button id="yesBtn">YES</button>
+        <button id="noBtn">NO</button>
+    </div>
+
+    <!-- 효과음 -->
+    <audio id="sound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-positive-interface-beep-221.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const noBtn = document.getElementById("noBtn");
+        const yesBtn = document.getElementById("yesBtn");
+        const message = document.getElementById("message");
+        const sound = document.getElementById("sound");
+
+        function isOverlapping(x, y, yesRect) {
+            const noWidth = noBtn.offsetWidth;
+            const noHeight = noBtn.offsetHeight;
+
+            return !(
+                x + noWidth < yesRect.left ||
+                x > yesRect.right ||
+                y + noHeight < yesRect.top ||
+                y > yesRect.bottom
+            );
+        }
+
+        function moveNoButton() {
+            const yesRect = yesBtn.getBoundingClientRect();
+            let x, y;
+            let tries = 0;
+
+            do {
+                x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+                y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+                tries++;
+            } while (isOverlapping(x, y, yesRect) && tries < 50);
+
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        noBtn.addEventListener("mouseover", moveNoButton);
+        noBtn.addEventListener("touchstart", moveNoButton);
+
+        yesBtn.addEventListener("click", () => {
+            message.textContent = "사랑해❤️";
+            sound.currentTime = 0;
+            sound.play();
+
+            for (let i = 0; i < 18; i++) {
+                const heart = document.createElement("div");
+                heart.className = "heart";
+                heart.textContent = "❤️";
+
+                heart.style.left = Math.random() * window.innerWidth + "px";
+                heart.style.top = Math.random() * window.innerHeight + "px";
+
+                document.body.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 1200);
+            }
+        });
+    </script>
+
+</body>
+</html>
